@@ -5,7 +5,7 @@ type Barco = {
   id: string;
   nome: string;
   destino: { nome: string; lat: number; lng: number } | null;
-  pos?: { lat: number; lng: number };
+  pos: { lat: number; lng: number } | undefined;
 };
 
 const BELEM: [number, number] = [-1.4505, -48.504];

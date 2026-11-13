@@ -63,7 +63,7 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
           {porDia.map(([dia, lista]) => (
             <section key={dia}>
               <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                {diaDaSemana(lista[0].saida)} · {dia}
+                {lista[0] ? diaDaSemana(lista[0].saida) : ""} · {dia}
               </h3>
               <ul className="grid gap-3 md:grid-cols-2">
                 {lista.map((v) => {
