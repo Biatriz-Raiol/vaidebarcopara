@@ -8,6 +8,13 @@
       "when": 1794530486517,
       "tag": "0000_vai_de_barco_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794531659403,
+      "tag": "0001_restrict_catalog_reads_to_signed_in",
+      "breakpoints": true
     }
   ]
 }
