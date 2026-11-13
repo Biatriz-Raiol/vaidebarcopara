@@ -27,11 +27,16 @@ export default function BoatMap({ barcos }: { barcos: Barco[] }) {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <CircleMarker center={BELEM} radius={7} pathOptions={{ className: "fill-primary-deep" }}>
+      <CircleMarker center={BELEM} radius={7} pathOptions={{ className: "stroke-card fill-primary-deep", fillOpacity: 1, weight: 3 }}>
         <Tooltip direction="bottom">Porto de Belém</Tooltip>
       </CircleMarker>
       {destinos.map((d) => (
-        <CircleMarker key={d.nome} center={[d.lat, d.lng]} radius={7}>
+        <CircleMarker
+          key={d.nome}
+          center={[d.lat, d.lng]}
+          radius={7}
+          pathOptions={{ className: "stroke-card fill-accent", fillOpacity: 1, weight: 3 }}
+        >
           <Tooltip direction="bottom">{d.nome}</Tooltip>
         </CircleMarker>
       ))}

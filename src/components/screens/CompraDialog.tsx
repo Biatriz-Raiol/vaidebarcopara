@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Info, Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -48,6 +48,7 @@ export function CompraDialog({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [nome, setNome] = useState("");
   const [documento, setDocumento] = useState("");
   const [tipo, setTipo] = useState<TipoPassagem>("adulto");
@@ -83,7 +84,7 @@ export function CompraDialog({
     queryClient.invalidateQueries({ queryKey: ["passagens"] });
     toast.success("Passagem confirmada!", {
       description: `Código ${codigoCurto(String(data))} · ${nome.trim()}`,
-      action: { label: "Ver", onClick: () => document.getElementById("link-minhas-passagens")?.click() },
+      action: { label: "Ver", onClick: () => navigate({ to: "/passagens" }) },
     });
     setNome("");
     setDocumento("");
@@ -95,7 +96,6 @@ export function CompraDialog({
   return (
     <Dialog open={!!viagem} onOpenChange={(o) => !o && !enviando && onClose()}>
       <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-md">
-        <Link id="link-minhas-passagens" to="/passagens" className="hidden" tabIndex={-1} aria-hidden="true" />
         <DialogHeader>
           <DialogTitle>Comprar passagem</DialogTitle>
           {viagem && (
