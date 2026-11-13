@@ -152,6 +152,7 @@ export type Database = {
           preco_crianca: number
           preco_idoso: number
           saida: string
+          sentido: string
           vagas: number
         }
         Insert: {
@@ -162,6 +163,7 @@ export type Database = {
           preco_crianca: number
           preco_idoso: number
           saida: string
+          sentido?: string
           vagas: number
         }
         Update: {
@@ -172,6 +174,7 @@ export type Database = {
           preco_crianca?: number
           preco_idoso?: number
           saida?: string
+          sentido?: string
           vagas?: number
         }
         Relationships: [
