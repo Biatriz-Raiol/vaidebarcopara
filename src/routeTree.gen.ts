@@ -10,33 +10,108 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedPassagensRouteImport } from './routes/_authenticated/passagens'
+import { Route as AuthenticatedRastrearRouteImport } from './routes/_authenticated/rastrear'
+import { Route as AuthenticatedDestinosIndexRouteImport } from './routes/_authenticated/destinos.index'
+import { Route as AuthenticatedDestinosDestinoIdRouteImport } from './routes/_authenticated/destinos.$destinoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedPassagensRoute = AuthenticatedPassagensRouteImport.update({
+  id: '/passagens',
+  path: '/passagens',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRastrearRoute = AuthenticatedRastrearRouteImport.update({
+  id: '/rastrear',
+  path: '/rastrear',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDestinosIndexRoute =
+  AuthenticatedDestinosIndexRouteImport.update({
+    id: '/destinos/',
+    path: '/destinos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDestinosDestinoIdRoute =
+  AuthenticatedDestinosDestinoIdRouteImport.update({
+    id: '/destinos/$destinoId',
+    path: '/destinos/$destinoId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/passagens': typeof AuthenticatedPassagensRoute
+  '/rastrear': typeof AuthenticatedRastrearRoute
+  '/destinos/$destinoId': typeof AuthenticatedDestinosDestinoIdRoute
+  '/destinos/': typeof AuthenticatedDestinosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/passagens': typeof AuthenticatedPassagensRoute
+  '/rastrear': typeof AuthenticatedRastrearRoute
+  '/destinos/$destinoId': typeof AuthenticatedDestinosDestinoIdRoute
+  '/destinos': typeof AuthenticatedDestinosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/passagens': typeof AuthenticatedPassagensRoute
+  '/_authenticated/rastrear': typeof AuthenticatedRastrearRoute
+  '/_authenticated/destinos/$destinoId': typeof AuthenticatedDestinosDestinoIdRoute
+  '/_authenticated/destinos/': typeof AuthenticatedDestinosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/passagens'
+    | '/rastrear'
+    | '/destinos/$destinoId'
+    | '/destinos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/passagens'
+    | '/rastrear'
+    | '/destinos/$destinoId'
+    | '/destinos'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/passagens'
+    | '/_authenticated/rastrear'
+    | '/_authenticated/destinos/$destinoId'
+    | '/_authenticated/destinos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +123,72 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/passagens': {
+      id: '/_authenticated/passagens'
+      path: '/passagens'
+      fullPath: '/passagens'
+      preLoaderRoute: typeof AuthenticatedPassagensRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rastrear': {
+      id: '/_authenticated/rastrear'
+      path: '/rastrear'
+      fullPath: '/rastrear'
+      preLoaderRoute: typeof AuthenticatedRastrearRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/destinos/': {
+      id: '/_authenticated/destinos/'
+      path: '/destinos'
+      fullPath: '/destinos/'
+      preLoaderRoute: typeof AuthenticatedDestinosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/destinos/$destinoId': {
+      id: '/_authenticated/destinos/$destinoId'
+      path: '/destinos/$destinoId'
+      fullPath: '/destinos/$destinoId'
+      preLoaderRoute: typeof AuthenticatedDestinosDestinoIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedPassagensRoute: typeof AuthenticatedPassagensRoute
+  AuthenticatedRastrearRoute: typeof AuthenticatedRastrearRoute
+  AuthenticatedDestinosDestinoIdRoute: typeof AuthenticatedDestinosDestinoIdRoute
+  AuthenticatedDestinosIndexRoute: typeof AuthenticatedDestinosIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedPassagensRoute: AuthenticatedPassagensRoute,
+  AuthenticatedRastrearRoute: AuthenticatedRastrearRoute,
+  AuthenticatedDestinosDestinoIdRoute: AuthenticatedDestinosDestinoIdRoute,
+  AuthenticatedDestinosIndexRoute: AuthenticatedDestinosIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
