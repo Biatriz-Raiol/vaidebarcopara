@@ -5,7 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageTitle } from "@/components/app/States";
 import { passagensQuery } from "@/lib/queries";
-import { codigoCurto, formatarData, formatarHora, formatarValor, rotuloTipo } from "@/lib/format";
+import { codigoCurto, rotuloTrajeto, formatarData, formatarHora, formatarValor, rotuloTipo } from "@/lib/format";
 
 export function PassagensScreen() {
   const { data: passagens } = useSuspenseQuery(passagensQuery);
@@ -38,6 +38,9 @@ export function PassagensScreen() {
                 </div>
                 <div className="flex gap-4 p-5">
                   <div className="min-w-0 flex-1 space-y-2 text-sm">
+                    <p className="font-semibold text-primary">
+                      {rotuloTrajeto(p.viagem?.sentido, p.viagem?.destino?.nome ?? "Destino")}
+                    </p>
                     {saida && (
                       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
                         <span className="inline-flex items-center gap-1">
