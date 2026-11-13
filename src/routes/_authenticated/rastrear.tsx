@@ -1,6 +1,6 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { RastrearScreen } from "@/components/screens/RastrearScreen";
-import { ErrorState, LoadingState } from "@/components/app/States";
+import { LoadingState, RouteError } from "@/components/app/States";
 import { frotaQuery, posicoesQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/rastrear")({
@@ -19,9 +19,6 @@ export const Route = createFileRoute("/_authenticated/rastrear")({
     ]);
   },
   pendingComponent: () => <LoadingState texto="Carregando barcos..." />,
-  errorComponent: ({ error, reset }) => {
-    const router = useRouter();
-    return <ErrorState erro={error} onRetry={() => { reset(); router.invalidate(); }} />;
-  },
+  errorComponent: RouteError,
   component: RastrearScreen,
 });

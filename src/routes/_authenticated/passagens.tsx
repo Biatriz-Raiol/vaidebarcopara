@@ -1,6 +1,6 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PassagensScreen } from "@/components/screens/PassagensScreen";
-import { ErrorState, LoadingState } from "@/components/app/States";
+import { LoadingState, RouteError } from "@/components/app/States";
 import { passagensQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/passagens")({
@@ -14,9 +14,6 @@ export const Route = createFileRoute("/_authenticated/passagens")({
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(passagensQuery),
   pendingComponent: () => <LoadingState texto="Carregando suas passagens..." />,
-  errorComponent: ({ error, reset }) => {
-    const router = useRouter();
-    return <ErrorState erro={error} onRetry={() => { reset(); router.invalidate(); }} />;
-  },
+  errorComponent: RouteError,
   component: PassagensScreen,
 });

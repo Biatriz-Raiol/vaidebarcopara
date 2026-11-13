@@ -1,6 +1,6 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ViagensScreen } from "@/components/screens/ViagensScreen";
-import { ErrorState, LoadingState } from "@/components/app/States";
+import { LoadingState, RouteError } from "@/components/app/States";
 import { destinoQuery, viagensQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/destinos/$destinoId")({
@@ -19,10 +19,7 @@ export const Route = createFileRoute("/_authenticated/destinos/$destinoId")({
     ]);
   },
   pendingComponent: () => <LoadingState texto="Carregando viagens..." />,
-  errorComponent: ({ error, reset }) => {
-    const router = useRouter();
-    return <ErrorState erro={error} onRetry={() => { reset(); router.invalidate(); }} />;
-  },
+  errorComponent: RouteError,
   component: ViagensPage,
 });
 

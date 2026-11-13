@@ -1,4 +1,5 @@
 import { AlertCircle, LifeBuoy, Loader2 } from "lucide-react";
+import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { mensagemAmigavel } from "@/lib/format";
@@ -57,6 +58,21 @@ export function PageTitle({ titulo, subtitulo }: { titulo: string; subtitulo?: s
     <div className="mb-5">
       <h1 className="text-2xl font-bold md:text-3xl">{titulo}</h1>
       {subtitulo && <p className="mt-1 text-sm text-muted-foreground">{subtitulo}</p>}
+    </div>
+  );
+}
+
+export function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
+  const router = useRouter();
+  return (
+    <div className="py-6">
+      <ErrorState
+        erro={error}
+        onRetry={() => {
+          reset();
+          router.invalidate();
+        }}
+      />
     </div>
   );
 }

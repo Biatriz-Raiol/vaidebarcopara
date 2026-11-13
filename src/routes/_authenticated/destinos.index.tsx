@@ -1,6 +1,6 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { DestinosScreen } from "@/components/screens/DestinosScreen";
-import { ErrorState, LoadingState } from "@/components/app/States";
+import { LoadingState, RouteError } from "@/components/app/States";
 import { destinosQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/destinos/")({
@@ -14,9 +14,6 @@ export const Route = createFileRoute("/_authenticated/destinos/")({
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(destinosQuery),
   pendingComponent: () => <LoadingState texto="Carregando destinos..." />,
-  errorComponent: ({ error, reset }) => {
-    const router = useRouter();
-    return <ErrorState erro={error} onRetry={() => { reset(); router.invalidate(); }} />;
-  },
+  errorComponent: RouteError,
   component: DestinosScreen,
 });
