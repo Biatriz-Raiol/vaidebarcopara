@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Screens live in `src/components/screens/*`; route files under `src/routes/_authenticated/` only load data (queryOptions in `src/lib/queries.ts`) and render the screen — keeps routes thin and screens reusable.
+- Seat counts and tickets change only through the `comprar_passagem` / `simular_passo` database functions; no table write grants for app roles — prevents overselling and tampering.
+- Leaflet map is lazy-loaded inside the screen (`React.lazy`) — Leaflet touches `window` at import and breaks SSR.
+- All date/time formatting goes through `src/lib/format.ts` with the America/Belem time zone — users and trips are in Belém regardless of device zone.
