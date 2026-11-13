@@ -14,13 +14,198 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      destinos: {
+        Row: {
+          descricao: string
+          id: string
+          informacoes: string
+          lat: number
+          lng: number
+          nome: string
+        }
+        Insert: {
+          descricao?: string
+          id?: string
+          informacoes?: string
+          lat: number
+          lng: number
+          nome: string
+        }
+        Update: {
+          descricao?: string
+          id?: string
+          informacoes?: string
+          lat?: number
+          lng?: number
+          nome?: string
+        }
+        Relationships: []
+      }
+      embarcacoes: {
+        Row: {
+          capacidade: number
+          destino_id: string
+          id: string
+          nome: string
+        }
+        Insert: {
+          capacidade: number
+          destino_id: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          capacidade?: number
+          destino_id?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "embarcacoes_destino_id_fkey"
+            columns: ["destino_id"]
+            isOneToOne: false
+            referencedRelation: "destinos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      passagens: {
+        Row: {
+          criado_em: string
+          documento: string
+          id: string
+          nome_passageiro: string
+          status: string
+          tipo: string
+          user_id: string
+          valor: number
+          viagem_id: string
+        }
+        Insert: {
+          criado_em?: string
+          documento: string
+          id?: string
+          nome_passageiro: string
+          status?: string
+          tipo: string
+          user_id: string
+          valor: number
+          viagem_id: string
+        }
+        Update: {
+          criado_em?: string
+          documento?: string
+          id?: string
+          nome_passageiro?: string
+          status?: string
+          tipo?: string
+          user_id?: string
+          valor?: number
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "passagens_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posicoes: {
+        Row: {
+          atualizado_em: string
+          embarcacao_id: string
+          lat: number
+          lng: number
+        }
+        Insert: {
+          atualizado_em?: string
+          embarcacao_id: string
+          lat: number
+          lng: number
+        }
+        Update: {
+          atualizado_em?: string
+          embarcacao_id?: string
+          lat?: number
+          lng?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posicoes_embarcacao_id_fkey"
+            columns: ["embarcacao_id"]
+            isOneToOne: true
+            referencedRelation: "embarcacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      viagens: {
+        Row: {
+          destino_id: string
+          embarcacao_id: string
+          id: string
+          preco_adulto: number
+          preco_crianca: number
+          preco_idoso: number
+          saida: string
+          vagas: number
+        }
+        Insert: {
+          destino_id: string
+          embarcacao_id: string
+          id?: string
+          preco_adulto: number
+          preco_crianca: number
+          preco_idoso: number
+          saida: string
+          vagas: number
+        }
+        Update: {
+          destino_id?: string
+          embarcacao_id?: string
+          id?: string
+          preco_adulto?: number
+          preco_crianca?: number
+          preco_idoso?: number
+          saida?: string
+          vagas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagens_destino_id_fkey"
+            columns: ["destino_id"]
+            isOneToOne: false
+            referencedRelation: "destinos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_embarcacao_id_fkey"
+            columns: ["embarcacao_id"]
+            isOneToOne: false
+            referencedRelation: "embarcacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      comprar_passagem: {
+        Args: {
+          _documento: string
+          _nome: string
+          _tipo: string
+          _viagem: string
+        }
+        Returns: string
+      }
+      simular_passo: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
