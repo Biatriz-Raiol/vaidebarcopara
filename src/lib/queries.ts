@@ -33,7 +33,7 @@ export const viagensQuery = (destinoId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("viagens")
-        .select("id, saida, preco_adulto, preco_crianca, preco_idoso, vagas, embarcacao:embarcacoes(nome)")
+        .select("id, saida, sentido, preco_adulto, preco_crianca, preco_idoso, vagas, embarcacao:embarcacoes(nome)")
         .eq("destino_id", destinoId)
         .gt("saida", new Date().toISOString())
         .order("saida");
@@ -48,7 +48,7 @@ export const passagensQuery = queryOptions({
     const { data, error } = await supabase
       .from("passagens")
       .select(
-        "id, tipo, nome_passageiro, documento, valor, status, criado_em, viagem:viagens(saida, destino:destinos(nome))",
+        "id, tipo, nome_passageiro, documento, valor, status, criado_em, viagem:viagens(saida, sentido, destino:destinos(nome))",
       )
       .order("criado_em", { ascending: false });
     if (error) throw error;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codigoCurto, formatarData, formatarHora, formatarValor, precoPorTipo } from "./format";
+import { codigoCurto, rotuloTrajeto, formatarData, formatarHora, formatarValor, precoPorTipo } from "./format";
 
 describe("formatação", () => {
   it("valor zero aparece como Grátis", () => {
@@ -22,5 +22,10 @@ describe("formatação", () => {
     expect(precoPorTipo(v, "adulto")).toBe(15);
     expect(precoPorTipo(v, "crianca")).toBe(7.5);
     expect(precoPorTipo(v, "idoso")).toBe(0);
+  });
+  it("trajeto: ida sai de Belém, volta sai da ilha", () => {
+    expect(rotuloTrajeto("ida", "Ilha de Cotijuba")).toBe("Belém → Cotijuba");
+    expect(rotuloTrajeto("volta", "Ilha de Cotijuba")).toBe("Cotijuba → Belém");
+    expect(rotuloTrajeto("ida", "Ilha do Combu")).toBe("Belém → Combu");
   });
 });

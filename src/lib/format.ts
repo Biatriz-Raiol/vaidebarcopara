@@ -9,6 +9,7 @@ const hora = new Intl.DateTimeFormat("pt-BR", {
   timeZone: TZ,
 });
 const semana = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: TZ });
+const semanaCurta = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: TZ });
 
 /** Valor zero aparece como "Grátis"; demais como "R$ 15,00". */
 export function formatarValor(valor: number): string {
@@ -29,6 +30,23 @@ export function formatarHora(iso: string): string {
 export function diaDaSemana(iso: string): string {
   const s = semana.format(new Date(iso));
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Dia da semana abreviado: "Sáb", "Seg"... (fuso de Belém). */
+export function diaCurto(iso: string): string {
+  const s = semanaCurta.format(new Date(iso)).replace(".", "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** "Ilha de Cotijuba" -> "Cotijuba". */
+export function nomeCurto(destino: string): string {
+  return destino.replace(/^Ilha d[aeo]s?\s+/i, "");
+}
+
+/** Trajeto da viagem: ida sai de Belém; volta sai do destino. */
+export function rotuloTrajeto(sentido: string | null | undefined, destino: string): string {
+  const ilha = nomeCurto(destino);
+  return sentido === "volta" ? `${ilha} → Belém` : `Belém → ${ilha}`;
 }
 
 /** Código curto da passagem: 8 primeiros caracteres do id, em maiúsculas. */
