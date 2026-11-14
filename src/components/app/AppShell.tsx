@@ -16,6 +16,8 @@ const ABAS = [
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: perfil } = useQuery(perfilQuery);
+  const primeiroNome = perfil?.nome?.trim().split(/\s+/)[0];
 
   async function sair() {
     await queryClient.cancelQueries();
