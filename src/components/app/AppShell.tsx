@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
         aria-label="Navegação principal"
       >
-        <ul className="grid grid-cols-3">
+        <ul className="mx-auto grid max-w-md grid-cols-3">
           {ABAS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link
