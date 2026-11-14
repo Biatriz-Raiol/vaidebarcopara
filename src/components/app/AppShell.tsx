@@ -29,26 +29,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-sky">
       <header className="waves sticky top-0 z-[1000] bg-ocean pb-6 text-primary-foreground shadow-soft">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 pt-3">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-4 px-4 pt-3">
           <Link to="/destinos" aria-label="Vai de Barco — início">
             <Logo />
           </Link>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Navegação principal">
-            {ABAS.map(({ to, label, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary-foreground/80 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground"
-                activeProps={{ className: "bg-primary-foreground/15 text-primary-foreground" }}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {label}
-              </Link>
-            ))}
-          </nav>
           <div className="flex items-center gap-3">
             {primeiroNome && (
-              <span className="hidden text-sm font-medium text-primary-foreground/90 sm:inline">
+              <span className="text-sm font-medium text-primary-foreground/90">
                 Olá, {primeiroNome}
               </span>
             )}
@@ -60,10 +47,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-28 pt-4 md:pb-12">{children}</main>
+      <main className="mx-auto max-w-md px-4 pb-28 pt-4">{children}</main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
         aria-label="Navegação principal"
       >
         <ul className="grid grid-cols-3">
