@@ -80,3 +80,20 @@ export const posicoesQuery = queryOptions({
     return data;
   },
 });
+
+export const perfilQuery = queryOptions({
+  queryKey: ["perfil"],
+  queryFn: async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error) throw error;
+    const userId = data.user?.id;
+    if (!userId) return null;
+    const { data: perfil, error: erroPerfil } = await supabase
+      .from("profiles")
+      .select("nome")
+      .eq("id", userId)
+      .maybeSingle();
+    if (erroPerfil) throw erroPerfil;
+    return perfil;
+  },
+});
