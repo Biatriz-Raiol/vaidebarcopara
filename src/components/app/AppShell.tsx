@@ -46,10 +46,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Button variant="onDark" size="sm" onClick={sair} className="rounded-full">
-            <LogOut aria-hidden="true" />
-            Sair
-          </Button>
+          <div className="flex items-center gap-3">
+            {primeiroNome && (
+              <span className="hidden text-sm font-medium text-primary-foreground/90 sm:inline">
+                Olá, {primeiroNome}
+              </span>
+            )}
+            <Button variant="onDark" size="sm" onClick={sair} className="rounded-full">
+              <LogOut aria-hidden="true" />
+              Sair
+            </Button>
+          </div>
         </div>
       </header>
 
