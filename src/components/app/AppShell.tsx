@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, MapPinned, Palmtree, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { perfilQuery } from "@/lib/queries";
 import { Logo } from "./Logo";
 
 const ABAS = [
@@ -15,6 +16,8 @@ const ABAS = [
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: perfil } = useQuery(perfilQuery);
+  const primeiroNome = perfil?.nome?.trim().split(/\s+/)[0];
 
   async function sair() {
     await queryClient.cancelQueries();
@@ -43,10 +46,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Button variant="onDark" size="sm" onClick={sair} className="rounded-full">
-            <LogOut aria-hidden="true" />
-            Sair
-          </Button>
+          <div className="flex items-center gap-3">
+            {primeiroNome && (
+              <span className="hidden text-sm font-medium text-primary-foreground/90 sm:inline">
+                Olá, {primeiroNome}
+              </span>
+            )}
+            <Button variant="onDark" size="sm" onClick={sair} className="rounded-full">
+              <LogOut aria-hidden="true" />
+              Sair
+            </Button>
+          </div>
         </div>
       </header>
 

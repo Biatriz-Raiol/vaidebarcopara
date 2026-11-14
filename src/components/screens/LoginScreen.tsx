@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,18 +15,33 @@ type Modo = "entrar" | "cadastrar";
 export function LoginScreen() {
   const navigate = useNavigate();
   const [modo, setModo] = useState<Modo>("entrar");
+  const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setErro(null);
+
+    if (modo === "cadastrar") {
+      if (nome.trim().length < 3) {
+        setErro("Informe seu nome completo.");
+        return;
+      }
+      if (senha !== confirmarSenha) {
+        setErro("As senhas não coincidem. Digite novamente.");
+        return;
+      }
+    }
     if (senha.length < 6) {
       setErro("A senha precisa ter pelo menos 6 caracteres.");
       return;
     }
+
     setEnviando(true);
     try {
       if (modo === "entrar") {
@@ -37,7 +52,10 @@ export function LoginScreen() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password: senha,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { nome: nome.trim() },
+          },
         });
         if (error) throw error;
         if (data.session) {
@@ -74,6 +92,22 @@ export function LoginScreen() {
           </Tabs>
 
           <form onSubmit={enviar} className="mt-6 space-y-4" noValidate>
+            {modo === "cadastrar" && (
+              <div className="space-y-2">
+                <Label htmlFor="nome">Nome completo</Label>
+                <Input
+                  id="nome"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  placeholder="Seu nome completo"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  className="h-11 rounded-xl"
+                />
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <Input
@@ -88,20 +122,49 @@ export function LoginScreen() {
                 className="h-11 rounded-xl"
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="senha">Senha</Label>
-              <Input
-                id="senha"
-                type="password"
-                autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-                required
-                minLength={6}
-                placeholder="Mínimo de 6 caracteres"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                className="h-11 rounded-xl"
-              />
+              <div className="relative">
+                <Input
+                  id="senha"
+                  type={mostrarSenha ? "text" : "password"}
+                  autoComplete={modo === "entrar" ? "current-password" : "new-password"}
+                  required
+                  minLength={6}
+                  placeholder="Mínimo de 6 caracteres"
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                  className="h-11 rounded-xl pr-11"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMostrarSenha((v) => !v)}
+                  aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                  aria-pressed={mostrarSenha}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {mostrarSenha ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+                </button>
+              </div>
             </div>
+
+            {modo === "cadastrar" && (
+              <div className="space-y-2">
+                <Label htmlFor="confirmar-senha">Confirmar senha</Label>
+                <Input
+                  id="confirmar-senha"
+                  type={mostrarSenha ? "text" : "password"}
+                  autoComplete="new-password"
+                  required
+                  minLength={6}
+                  placeholder="Repita a senha"
+                  value={confirmarSenha}
+                  onChange={(e) => setConfirmarSenha(e.target.value)}
+                  className="h-11 rounded-xl"
+                />
+              </div>
+            )}
 
             {erro && (
               <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
