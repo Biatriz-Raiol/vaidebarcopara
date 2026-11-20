@@ -14,6 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookings: {
+        Row: {
+          created_at: string
+          currency: string
+          expires_at: string | null
+          id: string
+          idempotency_key: string
+          is_demo: boolean
+          legacy_id: string | null
+          seat_count: number
+          status: string
+          total_amount: number
+          trip_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          expires_at?: string | null
+          id?: string
+          idempotency_key?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          seat_count?: number
+          status?: string
+          total_amount: number
+          trip_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          expires_at?: string | null
+          id?: string
+          idempotency_key?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          seat_count?: number
+          status?: string
+          total_amount?: number
+          trip_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       destinos: {
         Row: {
           descricao: string
@@ -70,6 +126,181 @@ export type Database = {
           },
         ]
       }
+      fares: {
+        Row: {
+          active: boolean
+          amount: number
+          applies_on: string | null
+          created_at: string
+          currency: string
+          document_required: boolean
+          id: string
+          is_demo: boolean
+          maximum_age: number | null
+          minimum_age: number | null
+          passenger_category: string
+          passenger_label: string
+          route_id: string
+          source: string | null
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+          weekdays: number[]
+        }
+        Insert: {
+          active?: boolean
+          amount: number
+          applies_on?: string | null
+          created_at?: string
+          currency?: string
+          document_required?: boolean
+          id?: string
+          is_demo?: boolean
+          maximum_age?: number | null
+          minimum_age?: number | null
+          passenger_category: string
+          passenger_label: string
+          route_id: string
+          source?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+          weekdays?: number[]
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          applies_on?: string | null
+          created_at?: string
+          currency?: string
+          document_required?: boolean
+          id?: string
+          is_demo?: boolean
+          maximum_age?: number | null
+          minimum_age?: number | null
+          passenger_category?: string
+          passenger_label?: string
+          route_id?: string
+          source?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fares_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      free_pass_rules: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          document_required: boolean
+          id: string
+          is_demo: boolean
+          maximum_age: number | null
+          minimum_age: number | null
+          passenger_category: string
+          route_id: string | null
+          source: string | null
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          document_required?: boolean
+          id?: string
+          is_demo?: boolean
+          maximum_age?: number | null
+          minimum_age?: number | null
+          passenger_category: string
+          route_id?: string | null
+          source?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          document_required?: boolean
+          id?: string
+          is_demo?: boolean
+          maximum_age?: number | null
+          minimum_age?: number | null
+          passenger_category?: string
+          route_id?: string | null
+          source?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "free_pass_rules_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      operators: {
+        Row: {
+          active: boolean
+          contact_email: string | null
+          contact_phone: string | null
+          created_at: string
+          id: string
+          is_demo: boolean
+          name: string
+          pix_expiration_seconds: number
+          pix_merchant_city: string | null
+          pix_merchant_name: string | null
+          pix_simulation_key: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          name: string
+          pix_expiration_seconds?: number
+          pix_merchant_city?: string | null
+          pix_merchant_name?: string | null
+          pix_simulation_key?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          name?: string
+          pix_expiration_seconds?: number
+          pix_merchant_city?: string | null
+          pix_merchant_name?: string | null
+          pix_simulation_key?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       passagens: {
         Row: {
           criado_em: string
@@ -114,24 +345,146 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount: number
+          booking_id: string
+          created_at: string
+          currency: string
+          expires_at: string | null
+          external_reference: string | null
+          id: string
+          idempotency_key: string
+          is_demo: boolean
+          method: string
+          paid_at: string | null
+          pix_payload: string | null
+          provider: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          booking_id: string
+          created_at?: string
+          currency?: string
+          expires_at?: string | null
+          external_reference?: string | null
+          id?: string
+          idempotency_key?: string
+          is_demo?: boolean
+          method?: string
+          paid_at?: string | null
+          pix_payload?: string | null
+          provider?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          booking_id?: string
+          created_at?: string
+          currency?: string
+          expires_at?: string | null
+          external_reference?: string | null
+          id?: string
+          idempotency_key?: string
+          is_demo?: boolean
+          method?: string
+          paid_at?: string | null
+          pix_payload?: string | null
+          provider?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ports: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          information: string
+          is_demo: boolean
+          is_destination: boolean
+          latitude: number
+          legacy_id: string | null
+          longitude: number
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          information?: string
+          is_demo?: boolean
+          is_destination?: boolean
+          latitude: number
+          legacy_id?: string | null
+          longitude: number
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          information?: string
+          is_demo?: boolean
+          is_destination?: boolean
+          latitude?: number
+          legacy_id?: string | null
+          longitude?: number
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       posicoes: {
         Row: {
           atualizado_em: string
           embarcacao_id: string
+          is_demo: boolean
           lat: number
           lng: number
+          route_id: string | null
+          source: string | null
+          vessel_id: string | null
         }
         Insert: {
           atualizado_em?: string
           embarcacao_id: string
+          is_demo?: boolean
           lat: number
           lng: number
+          route_id?: string | null
+          source?: string | null
+          vessel_id?: string | null
         }
         Update: {
           atualizado_em?: string
           embarcacao_id?: string
+          is_demo?: boolean
           lat?: number
           lng?: number
+          route_id?: string | null
+          source?: string | null
+          vessel_id?: string | null
         }
         Relationships: [
           {
@@ -139,6 +492,20 @@ export type Database = {
             columns: ["embarcacao_id"]
             isOneToOne: true
             referencedRelation: "embarcacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posicoes_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posicoes_vessel_id_fkey"
+            columns: ["vessel_id"]
+            isOneToOne: false
+            referencedRelation: "vessels"
             referencedColumns: ["id"]
           },
         ]
@@ -160,6 +527,278 @@ export type Database = {
           nome?: string
         }
         Relationships: []
+      }
+      routes: {
+        Row: {
+          active: boolean
+          created_at: string
+          destination_port_id: string
+          id: string
+          information: string
+          is_demo: boolean
+          legacy_destino_id: string | null
+          legacy_direction: string | null
+          name: string
+          operator_id: string
+          origin_port_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          destination_port_id: string
+          id?: string
+          information?: string
+          is_demo?: boolean
+          legacy_destino_id?: string | null
+          legacy_direction?: string | null
+          name: string
+          operator_id: string
+          origin_port_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          destination_port_id?: string
+          id?: string
+          information?: string
+          is_demo?: boolean
+          legacy_destino_id?: string | null
+          legacy_direction?: string | null
+          name?: string
+          operator_id?: string
+          origin_port_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routes_destination_port_id_fkey"
+            columns: ["destination_port_id"]
+            isOneToOne: false
+            referencedRelation: "ports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routes_operator_id_fkey"
+            columns: ["operator_id"]
+            isOneToOne: false
+            referencedRelation: "operators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routes_origin_port_id_fkey"
+            columns: ["origin_port_id"]
+            isOneToOne: false
+            referencedRelation: "ports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          birth_date: string | null
+          booking_id: string
+          charged_amount: number
+          code: string
+          created_at: string
+          currency: string
+          departure_source: string | null
+          departure_valid_until: string | null
+          document: string
+          fare_id: string | null
+          fare_source: string | null
+          fare_valid_until: string | null
+          free_pass_rule_id: string | null
+          id: string
+          is_demo: boolean
+          legacy_id: string | null
+          passenger_category: string
+          passenger_name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          birth_date?: string | null
+          booking_id: string
+          charged_amount: number
+          code?: string
+          created_at?: string
+          currency?: string
+          departure_source?: string | null
+          departure_valid_until?: string | null
+          document: string
+          fare_id?: string | null
+          fare_source?: string | null
+          fare_valid_until?: string | null
+          free_pass_rule_id?: string | null
+          id?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          passenger_category: string
+          passenger_name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          birth_date?: string | null
+          booking_id?: string
+          charged_amount?: number
+          code?: string
+          created_at?: string
+          currency?: string
+          departure_source?: string | null
+          departure_valid_until?: string | null
+          document?: string
+          fare_id?: string | null
+          fare_source?: string | null
+          fare_valid_until?: string | null
+          free_pass_rule_id?: string | null
+          id?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          passenger_category?: string
+          passenger_name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_fare_id_fkey"
+            columns: ["fare_id"]
+            isOneToOne: false
+            referencedRelation: "fares"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_free_pass_rule_id_fkey"
+            columns: ["free_pass_rule_id"]
+            isOneToOne: false
+            referencedRelation: "free_pass_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trips: {
+        Row: {
+          created_at: string
+          departure_at: string
+          fare_id: string
+          id: string
+          is_demo: boolean
+          legacy_id: string | null
+          route_id: string
+          source: string | null
+          status: string
+          total_seats: number
+          updated_at: string
+          valid_until: string | null
+          vessel_id: string
+        }
+        Insert: {
+          created_at?: string
+          departure_at: string
+          fare_id: string
+          id?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          route_id: string
+          source?: string | null
+          status?: string
+          total_seats: number
+          updated_at?: string
+          valid_until?: string | null
+          vessel_id: string
+        }
+        Update: {
+          created_at?: string
+          departure_at?: string
+          fare_id?: string
+          id?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          route_id?: string
+          source?: string | null
+          status?: string
+          total_seats?: number
+          updated_at?: string
+          valid_until?: string | null
+          vessel_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trips_fare_id_fkey"
+            columns: ["fare_id"]
+            isOneToOne: false
+            referencedRelation: "fares"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_vessel_id_fkey"
+            columns: ["vessel_id"]
+            isOneToOne: false
+            referencedRelation: "vessels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vessels: {
+        Row: {
+          active: boolean
+          capacity: number
+          created_at: string
+          id: string
+          is_demo: boolean
+          legacy_id: string | null
+          name: string
+          operator_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          capacity: number
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          name: string
+          operator_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          capacity?: number
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          legacy_id?: string | null
+          name?: string
+          operator_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vessels_operator_id_fkey"
+            columns: ["operator_id"]
+            isOneToOne: false
+            referencedRelation: "operators"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       viagens: {
         Row: {
@@ -217,6 +856,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancelar_reserva: { Args: { _reserva: string }; Returns: undefined }
       comprar_passagem: {
         Args: {
           _documento: string
@@ -226,7 +866,40 @@ export type Database = {
         }
         Returns: string
       }
+      confirmar_pix_simulado: { Args: { _reserva: string }; Returns: Json }
+      listar_viagens: {
+        Args: { _demo: boolean; _destino: string }
+        Returns: Json
+      }
+      pix_demo_payload: {
+        Args: {
+          _amount: number
+          _operator: Database["public"]["Tables"]["operators"]["Row"]
+          _reference: string
+        }
+        Returns: string
+      }
+      pix_field: { Args: { _tag: string; _value: string }; Returns: string }
+      reservar_passagem: {
+        Args: {
+          _chave: string
+          _documento: string
+          _nascimento?: string
+          _nome: string
+          _tarifa: string
+          _viagem: string
+        }
+        Returns: Json
+      }
       simular_passo: { Args: never; Returns: undefined }
+      transport_available_seats: { Args: { _trip: string }; Returns: number }
+      transport_fare_applies: {
+        Args: {
+          _fare: Database["public"]["Tables"]["fares"]["Row"]
+          _trip: Database["public"]["Tables"]["trips"]["Row"]
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

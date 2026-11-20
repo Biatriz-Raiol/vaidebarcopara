@@ -29,6 +29,20 @@
       "when": 1794671692787,
       "tag": "0003_add_profiles_table",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795218448986,
+      "tag": "0004_persistent_transport_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795218542379,
+      "tag": "0005_transport_transactional_booking",
+      "breakpoints": true
     }
   ]
 }
