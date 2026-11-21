@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codigoCurto, rotuloTrajeto, formatarData, formatarHora, formatarValor, precoPorTipo } from "./format";
+import { codigoCurto, rotuloTrajeto, formatarData, formatarHora, formatarValor } from "./format";
 
 describe("formatação", () => {
   it("valor zero aparece como Grátis", () => {
@@ -17,15 +17,9 @@ describe("formatação", () => {
   it("código curto: 8 primeiros caracteres do id em maiúsculas", () => {
     expect(codigoCurto("ab12cd34-5678-90ef-aaaa-bbbbbbbbbbbb")).toBe("AB12CD34");
   });
-  it("preço conforme o tipo de passagem", () => {
-    const v = { preco_adulto: 15, preco_crianca: 7.5, preco_idoso: 0 };
-    expect(precoPorTipo(v, "adulto")).toBe(15);
-    expect(precoPorTipo(v, "crianca")).toBe(7.5);
-    expect(precoPorTipo(v, "idoso")).toBe(0);
-  });
-  it("trajeto: ida sai de Belém, volta sai da ilha", () => {
-    expect(rotuloTrajeto("ida", "Ilha de Cotijuba")).toBe("Belém → Cotijuba");
-    expect(rotuloTrajeto("volta", "Ilha de Cotijuba")).toBe("Cotijuba → Belém");
-    expect(rotuloTrajeto("ida", "Ilha do Combu")).toBe("Belém → Combu");
+  it("trajeto usa os dois portos fornecidos pelo cadastro", () => {
+    expect(rotuloTrajeto("Belém", "Ilha de Cotijuba")).toBe("Belém → Cotijuba");
+    expect(rotuloTrajeto("Ilha de Cotijuba", "Belém")).toBe("Cotijuba → Belém");
+    expect(rotuloTrajeto("Porto A", "Porto B")).toBe("Porto A → Porto B");
   });
 });

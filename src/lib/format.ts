@@ -43,36 +43,14 @@ export function nomeCurto(destino: string): string {
   return destino.replace(/^Ilha d[aeo]s?\s+/i, "");
 }
 
-/** Trajeto da viagem: ida sai de Belém; volta sai do destino. */
-export function rotuloTrajeto(sentido: string | null | undefined, destino: string): string {
-  const ilha = nomeCurto(destino);
-  return sentido === "volta" ? `${ilha} → Belém` : `Belém → ${ilha}`;
+/** Port names are supplied by the persisted route, never assumed. */
+export function rotuloTrajeto(origem: string, destino: string): string {
+  return `${nomeCurto(origem)} → ${nomeCurto(destino)}`;
 }
 
 /** Código curto da passagem: 8 primeiros caracteres do id, em maiúsculas. */
 export function codigoCurto(id: string): string {
   return id.replace(/-/g, "").slice(0, 8).toUpperCase();
-}
-
-export type TipoPassagem = "adulto" | "crianca" | "idoso";
-
-export const TIPOS: { value: TipoPassagem; label: string }[] = [
-  { value: "adulto", label: "Adulto" },
-  { value: "crianca", label: "Criança" },
-  { value: "idoso", label: "Idoso" },
-];
-
-export function rotuloTipo(tipo: string): string {
-  return TIPOS.find((t) => t.value === tipo)?.label ?? tipo;
-}
-
-export function precoPorTipo(
-  viagem: { preco_adulto: number; preco_crianca: number; preco_idoso: number },
-  tipo: TipoPassagem,
-): number {
-  if (tipo === "crianca") return Number(viagem.preco_crianca);
-  if (tipo === "idoso") return Number(viagem.preco_idoso);
-  return Number(viagem.preco_adulto);
 }
 
 /** Traduz erros técnicos para mensagens amigáveis. */
