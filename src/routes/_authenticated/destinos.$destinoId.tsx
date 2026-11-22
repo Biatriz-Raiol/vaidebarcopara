@@ -6,8 +6,10 @@ import { destinoQuery, viagensQuery } from "@/lib/queries";
 export const Route = createFileRoute("/_authenticated/destinos/$destinoId")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Viagens — Vai de Barco" },
-      { name: "description", content: "Horários, preços e vagas das próximas viagens de barco saindo de Belém." },
+      { name: "description", content: "Horários, tarifas e vagas de viagens de barco, com dados reais e de demonstração separados." },
       { property: "og:title", content: "Viagens — Vai de Barco" },
       { property: "og:description", content: "Confira horários e compre sua passagem de barco." },
     ],

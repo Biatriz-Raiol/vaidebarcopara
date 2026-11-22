@@ -4,20 +4,21 @@ import { ArrowRight, Waves } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageTitle } from "@/components/app/States";
 import { destinosQuery } from "@/lib/queries";
-import { imagemDoDestino } from "@/lib/destino-imagens";
+import { DemoNotice } from "@/components/app/DemoNotice";
 
 export function DestinosScreen() {
   const { data: destinos } = useSuspenseQuery(destinosQuery);
 
   return (
     <>
-      <PageTitle titulo="Para onde vamos hoje?" subtitulo="Saídas diárias do porto de Belém." />
+      <PageTitle titulo="Para onde vamos hoje?" subtitulo="Escolha seu próximo destino." />
+      {destinos.some((d) => d.is_demo) && <DemoNotice />}
       {destinos.length === 0 ? (
         <EmptyState titulo="Nenhum destino disponível" texto="Volte em breve para conferir novas rotas." />
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {destinos.map((d) => {
-            const img = imagemDoDestino(d.nome);
+            const img = d.image_url;
             return (
               <article key={d.id} className="overflow-hidden rounded-3xl bg-card shadow-soft transition-shadow hover:shadow-lift">
                 <div className="relative aspect-[16/9] bg-ocean">
@@ -29,6 +30,7 @@ export function DestinosScreen() {
                 </div>
                 <div className="space-y-3 p-5">
                   <h2 className="text-xl font-bold">{d.nome}</h2>
+                  {d.is_demo && <DemoNotice compact />}
                   <p className="text-sm leading-relaxed text-muted-foreground">{d.descricao}</p>
                   <Button asChild size="lg" className="h-11 w-full rounded-full">
                     <Link to="/destinos/$destinoId" params={{ destinoId: d.id }}>

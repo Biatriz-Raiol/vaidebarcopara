@@ -6,6 +6,8 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Entrar — Vai de Barco" },
       { name: "description", content: "Entre ou crie sua conta para comprar passagens de barco em Belém." },
       { property: "og:title", content: "Entrar — Vai de Barco" },

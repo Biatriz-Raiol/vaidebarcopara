@@ -2,7 +2,8 @@
 
 - [x] Conferir esquema atual, dados fixos e histórico Git.
 - [x] Preparar esquema proposto com as dez tabelas solicitadas.
-- [ ] Aprovar o esquema antes de implementar — aguardando aprovação do usuário.
-- [ ] Criar estruturas, migrar histórico e validar permissões — depende da aprovação.
-- [ ] Adaptar telas e compras, retirar dados comerciais fixos e identificar demonstrações — depende da aprovação.
-- [ ] Testar fluxo completo e registrar implementação no Git — depende da aprovação.
+- [x] Aprovar o esquema antes de implementar.
+- [x] Criar estruturas e migrar histórico.
+- [ ] Validar permissões, capacidade, regras e separação de ambientes.
+- [ ] Adaptar telas e compras, retirar dados comerciais fixos e identificar demonstrações.
+- [ ] Testar fluxo completo e registrar implementação no Git.

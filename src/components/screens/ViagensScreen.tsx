@@ -15,19 +15,22 @@ import {
   rotuloTrajeto,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { AmbienteSelector, DemoNotice } from "@/components/app/DemoNotice";
+import { podeSimularCompra } from "@/lib/transport";
 import { CompraDialog, type ViagemCompra } from "./CompraDialog";
 
 type Sentido = "ida" | "volta";
 
 export function ViagensScreen({ destinoId }: { destinoId: string }) {
+  const [demo, setDemo] = useState(true);
   const { data: destino } = useSuspenseQuery(destinoQuery(destinoId));
-  const { data: viagens } = useSuspenseQuery(viagensQuery(destinoId));
+  const { data: viagens } = useSuspenseQuery(viagensQuery(destinoId, demo));
   const [selecionada, setSelecionada] = useState<ViagemCompra | null>(null);
   const [sentido, setSentido] = useState<Sentido>("ida");
   const [diaEscolhido, setDiaEscolhido] = useState<string | null>(null);
 
   const temVolta = viagens.some((v) => v.sentido === "volta");
-  const sentidoAtivo: Sentido = temVolta ? sentido : "ida";
+  const sentidoAtivo: Sentido = viagens.some((v) => v.sentido === sentido) ? sentido : (viagens[0]?.sentido ?? "ida");
 
   const porDia = useMemo(() => {
     const grupos = new Map<string, typeof viagens>();
@@ -56,7 +59,7 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
     );
   }
 
-  const ilha = nomeCurto(destino.nome);
+  const trajeto = viagens.find((v) => v.sentido === sentidoAtivo);
 
   return (
     <>
@@ -68,7 +71,7 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
       </Link>
       <h1 className="text-2xl font-bold md:text-3xl">{destino.nome}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {temVolta ? "Ida saindo do porto de Belém e volta saindo da ilha" : "Saída do porto de Belém"}
+        {trajeto ? rotuloTrajeto(trajeto.origem, trajeto.destino) : "Consulte os próximos horários disponíveis."}
       </p>
 
       <aside className="mt-5 rounded-3xl border border-accent/30 bg-accent-soft p-5" aria-label="Informações importantes">
@@ -80,11 +83,13 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
       </aside>
 
       <h2 className="mb-3 mt-8 text-lg font-bold">Próximas viagens</h2>
+      <AmbienteSelector demo={demo} onChange={(value) => { setDemo(value); setDiaEscolhido(null); }} />
+      {demo && <DemoNotice />}
 
       {temVolta && (
         <div className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-secondary p-1" role="tablist" aria-label="Sentido">
           {(["ida", "volta"] as const).map((s) => (
-            <button
+            <Button variant="ghost"
               key={s}
               type="button"
               role="tab"
@@ -100,11 +105,11 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
             >
               <span>{s === "ida" ? "Ida" : "Volta"}</span>
               <span className="hidden items-center gap-1 text-xs font-medium sm:inline-flex">
-                · {s === "ida" ? "Belém" : ilha}
+                · {nomeCurto(viagens.find((v) => v.sentido === s)?.origem ?? "")}
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                {s === "ida" ? ilha : "Belém"}
+                {nomeCurto(viagens.find((v) => v.sentido === s)?.destino ?? "")}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -118,7 +123,7 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
               const ativo = d === dia[0];
               const rotulo = d === hoje ? "Hoje" : d === amanha ? "Amanhã" : lista[0] ? diaCurto(lista[0].saida) : "";
               return (
-                <button
+                <Button variant="ghost"
                   key={d}
                   type="button"
                   role="tab"
@@ -133,14 +138,14 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
                 >
                   <span className="text-xs font-medium">{rotulo}</span>
                   <span className="font-display text-base font-bold">{d}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
 
           <section aria-label={`Viagens de ${dia[0]}`}>
             <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              {dia[1][0] ? diaDaSemana(dia[1][0].saida) : ""} · {dia[0]} · {rotuloTrajeto(sentidoAtivo, destino.nome)}
+              {dia[1][0] ? diaDaSemana(dia[1][0].saida) : ""} · {dia[0]} · {trajeto ? rotuloTrajeto(trajeto.origem, trajeto.destino) : ""}
             </h3>
             <ul className="grid gap-3 md:grid-cols-2">
               {dia[1].map((v) => {
@@ -155,7 +160,7 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
                         </p>
                         <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                           <Ship className="h-3.5 w-3.5" aria-hidden="true" />
-                          {v.embarcacao?.nome ?? "Embarcação"} · {rotuloTrajeto(v.sentido, destino.nome)}
+                          {v.embarcacao.nome} · {rotuloTrajeto(v.origem, v.destino)}
                         </p>
                       </div>
                       <span
@@ -170,28 +175,26 @@ export function ViagensScreen({ destinoId }: { destinoId: string }) {
                       </span>
                     </div>
 
+                    {v.is_demo && <div className="mt-2"><DemoNotice compact /></div>}
                     <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                      {[
-                        ["Adulto", v.preco_adulto],
-                        ["Criança", v.preco_crianca],
-                        ["Idoso", v.preco_idoso],
-                      ].map(([rotulo, preco]) => (
-                        <div key={rotulo as string} className="rounded-2xl bg-secondary px-2 py-2">
-                          <dt className="text-[11px] font-medium text-muted-foreground">{rotulo}</dt>
+                      {v.tarifas.map((tarifa) => (
+                        <div key={tarifa.id} className="rounded-2xl bg-secondary px-2 py-2">
+                          <dt className="break-words text-[11px] font-medium text-muted-foreground">{tarifa.label}</dt>
                           <dd className="text-sm font-bold text-secondary-foreground">
-                            {formatarValor(Number(preco))}
+                            {formatarValor(tarifa.amount)}
                           </dd>
                         </div>
                       ))}
                     </dl>
+                    {!v.is_demo && <p className="mt-3 break-words text-xs text-muted-foreground">Fonte: {v.source} · válido até {v.valid_until ? formatarData(v.valid_until) : "—"}</p>}
 
                     <Button
                       className="mt-4 h-11 w-full rounded-full"
                       variant={lotado ? "secondary" : "default"}
-                      disabled={lotado}
+                      disabled={!podeSimularCompra(v)}
                       onClick={() => setSelecionada(v)}
                     >
-                      {lotado ? "Lotado" : "Comprar"}
+                      {lotado ? "Lotado" : !v.is_demo ? "Pagamento real indisponível" : v.tarifas.length === 0 ? "Sem tarifa válida" : "Comprar"}
                     </Button>
                   </li>
                 );
