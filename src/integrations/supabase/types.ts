@@ -756,6 +756,38 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          operator_id: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          operator_id?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          operator_id?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_operator_id_fkey"
+            columns: ["operator_id"]
+            isOneToOne: false
+            referencedRelation: "operators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vessels: {
         Row: {
           active: boolean
@@ -867,6 +899,17 @@ export type Database = {
         Returns: string
       }
       confirmar_pix_simulado: { Args: { _reserva: string }; Returns: Json }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_operator_of: {
+        Args: { _operator: string; _user_id: string }
+        Returns: boolean
+      }
       listar_viagens: {
         Args: { _demo: boolean; _destino: string }
         Returns: Json
@@ -900,9 +943,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      trip_operator: {
+        Args: { _route: string; _vessel: string }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "passageiro" | "operador" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1029,6 +1076,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["passageiro", "operador", "admin"],
+    },
   },
 } as const

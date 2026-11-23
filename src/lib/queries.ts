@@ -113,3 +113,33 @@ export const perfilQuery = queryOptions({
     return perfil;
   },
 });
+
+export const gestaoQuery = queryOptions({
+  queryKey: ["gestao"],
+  queryFn: async () => {
+    const { data: auth } = await supabase.auth.getUser();
+    const { data: papel } = await supabase.from("user_roles").select("operator_id").eq("user_id", auth.user?.id ?? "").eq("role", "operador").not("operator_id", "is", null).limit(1).maybeSingle();
+    const operadorId = papel?.operator_id ?? null;
+    if (!operadorId) return { operadorId: null, isDemo: true, barcos: [], rotas: [], tarifas: [], viagens: [] };
+    const [op, barcos, rotas] = await Promise.all([
+      supabase.from("operators").select("is_demo").eq("id", operadorId).single(),
+      supabase.from("vessels").select("id, name, capacity").eq("operator_id", operadorId).order("name"),
+      supabase.from("routes").select("id, name").eq("operator_id", operadorId).order("name"),
+    ]);
+    const rotaIds = (rotas.data ?? []).map((r) => r.id);
+    const [tarifas, viagens] = await Promise.all([
+      supabase.from("fares").select("id, route_id, passenger_label, amount").in("route_id", rotaIds).eq("active", true).order("amount", { ascending: false }),
+      supabase.from("trips").select("id, route_id, departure_at, total_seats").in("route_id", rotaIds).gt("departure_at", new Date().toISOString()).order("departure_at").limit(50),
+    ]);
+    for (const r of [op, barcos, rotas, tarifas, viagens]) if (r.error) throw r.error;
+    return { operadorId, isDemo: op.data?.is_demo ?? true, barcos: barcos.data ?? [], rotas: rotas.data ?? [], tarifas: tarifas.data ?? [], viagens: viagens.data ?? [] };
+  },
+});
+
+export const operadorQuery = queryOptions({
+  queryKey: ["papel-operador"],
+  queryFn: async () => {
+    const { data } = await supabase.from("user_roles").select("role").in("role", ["operador", "admin"]).limit(1);
+    return (data?.length ?? 0) > 0;
+  },
+});

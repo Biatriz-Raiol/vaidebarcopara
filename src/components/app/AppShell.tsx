@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOut, MapPinned, Palmtree, Ticket } from "lucide-react";
+import { Briefcase, LogOut, MapPinned, Palmtree, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { perfilQuery } from "@/lib/queries";
+import { operadorQuery, perfilQuery } from "@/lib/queries";
 import { Logo } from "./Logo";
 
 const ABAS = [
@@ -17,6 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: perfil } = useQuery(perfilQuery);
+  const { data: ehOperador } = useQuery(operadorQuery);
   const primeiroNome = perfil?.nome?.trim().split(/\s+/)[0];
 
   async function sair() {
@@ -47,6 +48,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-3">
+            {ehOperador && (
+              <Link to="/gestao" className="flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-primary-foreground/90 hover:bg-primary-foreground/10">
+                <Briefcase className="h-4 w-4" aria-hidden="true" />Gestão
+              </Link>
+            )}
             {primeiroNome && (
               <span className="hidden text-sm font-medium text-primary-foreground/90 sm:inline">
                 Olá, {primeiroNome}

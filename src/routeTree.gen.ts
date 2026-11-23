@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedGestaoRouteImport } from './routes/_authenticated/gestao'
 import { Route as AuthenticatedPassagensRouteImport } from './routes/_authenticated/passagens'
 import { Route as AuthenticatedRastrearRouteImport } from './routes/_authenticated/rastrear'
 import { Route as AuthenticatedDestinosIndexRouteImport } from './routes/_authenticated/destinos.index'
@@ -30,6 +31,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedGestaoRoute = AuthenticatedGestaoRouteImport.update({
+  id: '/gestao',
+  path: '/gestao',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPassagensRoute = AuthenticatedPassagensRouteImport.update({
   id: '/passagens',
@@ -57,6 +63,7 @@ const AuthenticatedDestinosDestinoIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/gestao': typeof AuthenticatedGestaoRoute
   '/passagens': typeof AuthenticatedPassagensRoute
   '/rastrear': typeof AuthenticatedRastrearRoute
   '/destinos/$destinoId': typeof AuthenticatedDestinosDestinoIdRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/gestao': typeof AuthenticatedGestaoRoute
   '/passagens': typeof AuthenticatedPassagensRoute
   '/rastrear': typeof AuthenticatedRastrearRoute
   '/destinos/$destinoId': typeof AuthenticatedDestinosDestinoIdRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/gestao': typeof AuthenticatedGestaoRoute
   '/_authenticated/passagens': typeof AuthenticatedPassagensRoute
   '/_authenticated/rastrear': typeof AuthenticatedRastrearRoute
   '/_authenticated/destinos/$destinoId': typeof AuthenticatedDestinosDestinoIdRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/gestao'
     | '/passagens'
     | '/rastrear'
     | '/destinos/$destinoId'
@@ -93,6 +103,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/gestao'
     | '/passagens'
     | '/rastrear'
     | '/destinos/$destinoId'
@@ -102,6 +113,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/gestao'
     | '/_authenticated/passagens'
     | '/_authenticated/rastrear'
     | '/_authenticated/destinos/$destinoId'
@@ -137,6 +149,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/gestao': {
+      id: '/_authenticated/gestao'
+      path: '/gestao'
+      fullPath: '/gestao'
+      preLoaderRoute: typeof AuthenticatedGestaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/passagens': {
       id: '/_authenticated/passagens'
       path: '/passagens'
@@ -169,6 +188,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedGestaoRoute: typeof AuthenticatedGestaoRoute
   AuthenticatedPassagensRoute: typeof AuthenticatedPassagensRoute
   AuthenticatedRastrearRoute: typeof AuthenticatedRastrearRoute
   AuthenticatedDestinosDestinoIdRoute: typeof AuthenticatedDestinosDestinoIdRoute
@@ -176,6 +196,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedGestaoRoute: AuthenticatedGestaoRoute,
   AuthenticatedPassagensRoute: AuthenticatedPassagensRoute,
   AuthenticatedRastrearRoute: AuthenticatedRastrearRoute,
   AuthenticatedDestinosDestinoIdRoute: AuthenticatedDestinosDestinoIdRoute,

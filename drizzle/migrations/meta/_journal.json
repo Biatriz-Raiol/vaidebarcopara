@@ -50,6 +50,13 @@
       "when": 1795435776087,
       "tag": "0006_reserva_sem_vagas_e_cancelamento",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795436162364,
+      "tag": "0007_papeis_e_gestao_operador",
+      "breakpoints": true
     }
   ]
 }
