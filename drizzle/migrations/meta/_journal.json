@@ -43,6 +43,13 @@
       "when": 1795218542379,
       "tag": "0005_transport_transactional_booking",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795435776087,
+      "tag": "0006_reserva_sem_vagas_e_cancelamento",
+      "breakpoints": true
     }
   ]
 }
