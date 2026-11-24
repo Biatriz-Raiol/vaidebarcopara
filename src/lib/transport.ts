@@ -30,3 +30,7 @@ export function podeSimularCompra(viagem: Pick<Viagem, "is_demo" | "vagas" | "sa
 export function segundosRestantes(expiresAt: string | null, now = Date.now()): number {
   return expiresAt ? Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 1000)) : 0;
 }
+/** Posição é considerada desatualizada após 2 minutos sem atualização. */
+export function posicaoDesatualizada(timestamp: string, now = Date.now()): boolean {
+  return now - Date.parse(timestamp) > 2 * 60_000;
+}

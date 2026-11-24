@@ -143,3 +143,18 @@ export const operadorQuery = queryOptions({
     return (data?.length ?? 0) > 0;
   },
 });
+
+export const gpsQuery = queryOptions({
+  queryKey: ["gps"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("vessel_positions")
+      .select("trip_id, lat, lng, timestamp, source, is_demo, trip:trips(vessel_id, route_id)")
+      .order("timestamp", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    const porBarco = new Map<string, (typeof data)[number]>();
+    for (const p of data) if (p.trip && !porBarco.has(p.trip.vessel_id)) porBarco.set(p.trip.vessel_id, p);
+    return [...porBarco.values()];
+  },
+});

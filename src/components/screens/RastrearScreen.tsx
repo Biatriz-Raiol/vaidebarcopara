@@ -1,13 +1,14 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Loader2, Navigation, Ship } from "lucide-react";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { AlertTriangle, Loader2, Navigation, Satellite, Ship } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { LoadingState, PageTitle } from "@/components/app/States";
 import { supabase } from "@/integrations/supabase/client";
-import { frotaQuery, posicoesQuery, rotasQuery } from "@/lib/queries";
+import { frotaQuery, gpsQuery, posicoesQuery, rotasQuery } from "@/lib/queries";
 import { AmbienteSelector, DemoNotice } from "@/components/app/DemoNotice";
-import { formatarHora, mensagemAmigavel } from "@/lib/format";
+import { formatarData, formatarHora, mensagemAmigavel } from "@/lib/format";
+import { posicaoDesatualizada } from "@/lib/transport";
 
 const BoatMap = lazy(() => import("./BoatMap"));
 
@@ -19,6 +20,19 @@ export function RastrearScreen() {
   const [demo, setDemo] = useState(true);
   const [simulando, setSimulando] = useState(false);
   const [montado, setMontado] = useState(false);
+  const { data: gps = [] } = useQuery({ ...gpsQuery, refetchInterval: 30_000 });
+  const [agora, setAgora] = useState(() => Date.now());
+
+  useEffect(() => {
+    async function gerar() {
+      await supabase.rpc("atualizar_gps_simulado");
+      setAgora(Date.now());
+      void queryClient.invalidateQueries({ queryKey: gpsQuery.queryKey });
+    }
+    void gerar();
+    const id = setInterval(() => void gerar(), 30_000);
+    return () => clearInterval(id);
+  }, [queryClient]);
 
   useEffect(() => setMontado(true), []);
 
@@ -47,9 +61,11 @@ export function RastrearScreen() {
   }
 
   const barcos = frota.filter((b) => b.is_demo === demo).map((b) => {
-    const pos = posicoes.find((p) => p.vessel_id === b.id && p.is_demo === demo);
-    const rota = rotas.find((r) => r.id === pos?.route_id && r.is_demo === demo);
-    return { id: b.id, nome: b.name, origem: rota?.origem ?? null, destino: rota?.destino ?? null, pos };
+    const g = gps.find((p) => p.trip?.vessel_id === b.id && p.is_demo === demo);
+    const antiga = posicoes.find((p) => p.vessel_id === b.id && p.is_demo === demo);
+    const pos = g ? { lat: g.lat, lng: g.lng, atualizado_em: g.timestamp, is_demo: g.is_demo, source: g.source } : antiga;
+    const rota = rotas.find((r) => r.id === (g?.trip?.route_id ?? antiga?.route_id) && r.is_demo === demo);
+    return { id: b.id, nome: b.name, origem: rota?.origem ?? null, destino: rota?.destino ?? null, pos, gps: !!g };
   });
 
   return (
@@ -63,6 +79,7 @@ export function RastrearScreen() {
       </div>
       <AmbienteSelector demo={demo} onChange={setDemo} />
       {demo && <DemoNotice />}
+      {demo && <p className="mb-3 flex items-center gap-2 rounded-2xl bg-accent-soft px-3 py-2 text-sm text-primary-deep"><Satellite className="h-4 w-4 text-accent" aria-hidden="true" />GPS simulado: as posições são geradas automaticamente ao longo do trajeto entre os portos.</p>}
 
       <div className="relative z-0 h-[55vh] min-h-[320px] overflow-hidden rounded-3xl bg-secondary shadow-soft">
         {montado ? (
@@ -86,6 +103,8 @@ export function RastrearScreen() {
                 {b.destino ? `Rumo a ${b.destino.name}` : "Posição indisponível"}
                 {b.pos && ` · atualizado às ${formatarHora(b.pos.atualizado_em)}`}
               </p>
+              {b.pos && posicaoDesatualizada(b.pos.atualizado_em, agora) && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-warning"><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />Posição desatualizada · última às {formatarHora(b.pos.atualizado_em)} de {formatarData(b.pos.atualizado_em)}</p>}
+              {b.gps && <p className="text-xs text-muted-foreground">GPS simulado</p>}
               {b.pos?.is_demo && <DemoNotice compact />}
             </div>
           </li>

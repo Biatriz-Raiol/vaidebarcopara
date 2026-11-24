@@ -788,6 +788,44 @@ export type Database = {
           },
         ]
       }
+      vessel_positions: {
+        Row: {
+          id: string
+          is_demo: boolean
+          lat: number
+          lng: number
+          source: string
+          timestamp: string
+          trip_id: string
+        }
+        Insert: {
+          id?: string
+          is_demo?: boolean
+          lat: number
+          lng: number
+          source?: string
+          timestamp?: string
+          trip_id: string
+        }
+        Update: {
+          id?: string
+          is_demo?: boolean
+          lat?: number
+          lng?: number
+          source?: string
+          timestamp?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vessel_positions_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vessels: {
         Row: {
           active: boolean
@@ -888,6 +926,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      atualizar_gps_simulado: { Args: never; Returns: number }
       cancelar_reserva: { Args: { _reserva: string }; Returns: undefined }
       comprar_passagem: {
         Args: {

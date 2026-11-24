@@ -57,6 +57,13 @@
       "when": 1795436162364,
       "tag": "0007_papeis_e_gestao_operador",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795538393259,
+      "tag": "0008_vessel_positions_gps_simulado",
+      "breakpoints": true
     }
   ]
 }
