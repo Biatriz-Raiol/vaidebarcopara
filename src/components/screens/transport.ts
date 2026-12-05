@@ -37,13 +37,14 @@ export function posicaoDesatualizada(timestamp: string, now = Date.now()): boole
 
 /** Quantos dias (a partir de hoje) aparecem na escolha de data. */
 export const DIAS_VISIVEIS = 7;
-/** Cancelamento com estorno permitido até X horas antes da saída. */
-export const PRAZO_CANCELAMENTO_HORAS = 2;
+/** Cancelamento com estorno permitido até X horas antes da saída (1 dia). */
+export const PRAZO_CANCELAMENTO_HORAS = 24;
 
 export function prazoCancelamento(saida: string): Date {
   return new Date(Date.parse(saida) - PRAZO_CANCELAMENTO_HORAS * 3_600_000);
 }
-/** UX guard only; o banco precisa repetir essa regra em `cancelar_reserva`. */
-export function podeCancelarPassagem(saida: string, now = Date.now()): boolean {
-  return prazoCancelamento(saida).getTime() > now;
+/** UX guard only; o banco repete essa regra em `cancelar_reserva`. */
+export function podeEstornar(saida: string | null | undefined, now = Date.now()): boolean {
+  if (!saida) return false;
+  return prazoCancelamento(saida).getTime() >= now;
 }

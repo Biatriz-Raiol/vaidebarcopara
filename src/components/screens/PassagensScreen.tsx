@@ -15,7 +15,7 @@ import { DemoNotice } from "@/components/app/DemoNotice";
 import { supabase } from "@/integrations/supabase/client";
 import { passagensQuery } from "@/lib/queries";
 import { rotuloTrajeto, formatarData, formatarHora, formatarValor, mensagemAmigavel } from "@/lib/format";
-import { PRAZO_CANCELAMENTO_HORAS, podeCancelarPassagem, prazoCancelamento, segundosRestantes } from "@/lib/transport";
+import { PRAZO_CANCELAMENTO_HORAS, podeEstornar, prazoCancelamento, segundosRestantes } from "@/lib/transport";
 import { PixPagamento } from "./PixPagamento";
 
 type PagamentoAberto = { reservaId: string; payload: string; expiresAt: string; amount: number; isDemo: boolean };
@@ -46,7 +46,7 @@ export function PassagensScreen() {
         const pendente = reserva?.status === "pending";
         const expirado = pendente && segundosRestantes(reserva?.expires_at ?? null) === 0;
         const confirmada = reserva?.status === "confirmed" && p.status === "confirmed";
-        const noPrazo = !!viagem && podeCancelarPassagem(viagem.departure_at);
+        const noPrazo = podeEstornar(viagem?.departure_at);
         const limite = viagem ? prazoCancelamento(viagem.departure_at).toISOString() : null;
         const estornado = reserva?.pagamentos.some((x) => x.status === "refunded") ?? false;
         const status = expirado ? "Expirada" : p.status === "confirmed" ? "Confirmada" : p.status === "pending" ? "Aguardando Pix" : "Cancelada";
