@@ -1,12 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, QrCode } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DemoNotice } from "@/components/app/DemoNotice";
 import { supabase } from "@/integrations/supabase/client";
 import { formatarData, formatarHora, formatarValor, mensagemAmigavel, rotuloTrajeto } from "@/lib/format";
 import { reservaSchema, type Reserva, type Viagem } from "@/lib/transport";
@@ -19,6 +18,7 @@ export function CompraDialog({ viagem, onClose }: {
   viagem: ViagemCompra | null; destinoId: string; destinoNome: string; onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [etapa, setEtapa] = useState<"dados" | "pix" | "sucesso">("dados");
   const [nome, setNome] = useState("");
   const [documento, setDocumento] = useState("");
@@ -82,7 +82,6 @@ export function CompraDialog({ viagem, onClose }: {
       <DialogHeader><DialogTitle>{etapa === "dados" ? "Comprar passagem" : etapa === "pix" ? "Pagamento via Pix" : "Passagem confirmada"}</DialogTitle>
         <DialogDescription>{viagem && `${rotuloTrajeto(viagem.origem, viagem.destino)} · ${formatarData(viagem.saida)} às ${formatarHora(viagem.saida)}`}</DialogDescription>
       </DialogHeader>
-      {viagem?.is_demo && etapa !== "pix" && <DemoNotice />}
       {viagem && etapa === "dados" && <form onSubmit={enviar} className="space-y-4">
         <div className="space-y-2"><Label htmlFor="nome">Nome do passageiro</Label><Input id="nome" autoComplete="name" required maxLength={120} value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome completo" className="h-11 rounded-xl" /></div>
         <div className="space-y-2"><Label htmlFor="documento">Documento</Label><Input id="documento" required maxLength={40} value={documento} onChange={(e) => setDocumento(e.target.value)} placeholder="RG, CPF ou certidão" className="h-11 rounded-xl" /></div>
@@ -103,8 +102,9 @@ export function CompraDialog({ viagem, onClose }: {
         </DialogFooter>
       </form>}
       {etapa === "pix" && reserva?.pix_payload && <>
-        <PixPagamento reservaId={reserva.booking_id} payload={reserva.pix_payload} expiresAt={reserva.expires_at} amount={reserva.amount} isDemo={reserva.is_demo} onConfirmado={(code) => { setCodigo(code); setEtapa("sucesso"); }} onRenovar={() => void renovar()} />
-        <Button variant="ghost" onClick={() => void voltar()} disabled={enviando}>Voltar</Button>
+        <PixPagamento reservaId={reserva.booking_id} payload={reserva.pix_payload} expiresAt={reserva.expires_at} amount={reserva.amount} isDemo={reserva.is_demo} onConfirmado={() => { onClose(); void navigate({ to: "/passagens" }); }} onRenovar={() => void renovar()} />
+        <Button variant="ghost" onClick={() => void voltar()} disabled={enviando}>Cancelar compra e voltar</Button>
+        <p className="text-center text-xs text-muted-foreground">Ao cancelar, a reserva é desfeita e a vaga volta para outros passageiros.</p>
       </>}
       {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
       {etapa === "sucesso" && <div className="flex flex-col items-center gap-4 py-2 text-center">

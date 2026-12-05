@@ -4,7 +4,6 @@ import { ArrowRight, Waves } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageTitle } from "@/components/app/States";
 import { destinosQuery } from "@/lib/queries";
-import { DemoNotice } from "@/components/app/DemoNotice";
 
 export function DestinosScreen() {
   const { data: destinos } = useSuspenseQuery(destinosQuery);
@@ -12,7 +11,6 @@ export function DestinosScreen() {
   return (
     <>
       <PageTitle titulo="Para onde vamos hoje?" subtitulo="Escolha seu próximo destino." />
-      {destinos.some((d) => d.is_demo) && <DemoNotice />}
       {destinos.length === 0 ? (
         <EmptyState titulo="Nenhum destino disponível" texto="Volte em breve para conferir novas rotas." />
       ) : (
@@ -30,7 +28,6 @@ export function DestinosScreen() {
                 </div>
                 <div className="space-y-3 p-5">
                   <h2 className="text-xl font-bold">{d.nome}</h2>
-                  {d.is_demo && <DemoNotice compact />}
                   <p className="text-sm leading-relaxed text-muted-foreground">{d.descricao}</p>
                   <Button asChild size="lg" className="h-11 w-full rounded-full">
                     <Link to="/destinos/$destinoId" params={{ destinoId: d.id }}>

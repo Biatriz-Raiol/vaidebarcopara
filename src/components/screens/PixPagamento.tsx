@@ -1,12 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Loader2, Timer } from "lucide-react";
+import { Check, Copy, Info, Loader2, Timer } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DemoNotice } from "@/components/app/DemoNotice";
 import { supabase } from "@/integrations/supabase/client";
 import { formatarValor, mensagemAmigavel } from "@/lib/format";
 import { confirmacaoSchema, segundosRestantes } from "@/lib/transport";
@@ -34,7 +33,7 @@ export function PixPagamento({ reservaId, payload, expiresAt, amount, isDemo, on
       if (error) throw error;
       const confirmacao = confirmacaoSchema.parse(data);
       await Promise.all([queryClient.invalidateQueries({ queryKey: ["passagens"] }), queryClient.invalidateQueries({ queryKey: ["viagens"] })]);
-      toast.success("Passagem confirmada!"); onConfirmado(confirmacao.code);
+      toast.success("Pagamento confirmado! Sua passagem está em Minhas passagens."); onConfirmado(confirmacao.code);
     } catch (error) { setErro(mensagemAmigavel(error, "Não foi possível confirmar o pagamento.")); }
     finally { setEnviando(false); }
   }
@@ -45,7 +44,10 @@ export function PixPagamento({ reservaId, payload, expiresAt, amount, isDemo, on
   }
 
   return <div className="space-y-4">
-    {isDemo && <DemoNotice />}
+    <aside role="status" className="flex gap-2 border-l-4 border-accent bg-accent-soft px-4 py-3 text-sm text-primary-deep">
+      <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <p><strong>Pix demonstrativo.</strong> Nenhum valor é cobrado. Toque em “Simular pagamento” para concluir a compra.</p>
+    </aside>
     <div className="flex items-center justify-between bg-secondary px-4 py-3">
       <span className="text-sm">Total a pagar</span><strong className="text-2xl text-primary">{formatarValor(amount)}</strong>
     </div>
@@ -60,7 +62,6 @@ export function PixPagamento({ reservaId, payload, expiresAt, amount, isDemo, on
         <Button variant="outline" onClick={copiar} disabled={restante === 0} title="Copiar código Pix">{copiado ? <Check /> : <Copy />}{copiado ? "Copiado" : "Copiar"}</Button>
       </div>
     </div>
-    <p className="text-xs text-muted-foreground">Pagamento simulado: nenhum valor é cobrado.</p>
     {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
     {restante === 0 ? onRenovar ? <Button className="h-11 w-full rounded-full" onClick={onRenovar}>Gerar novo código</Button> :
       <p className="text-sm text-muted-foreground">Reserva expirada. Escolha uma nova viagem.</p> :

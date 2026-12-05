@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { LoadingState, PageTitle } from "@/components/app/States";
 import { supabase } from "@/integrations/supabase/client";
 import { frotaQuery, gpsQuery, posicoesQuery, rotasQuery } from "@/lib/queries";
-import { AmbienteSelector, DemoNotice } from "@/components/app/DemoNotice";
 import { formatarData, formatarHora, mensagemAmigavel } from "@/lib/format";
 import { posicaoDesatualizada } from "@/lib/transport";
 
@@ -17,7 +16,7 @@ export function RastrearScreen() {
   const { data: frota } = useSuspenseQuery(frotaQuery);
   const { data: posicoes } = useSuspenseQuery(posicoesQuery);
   const { data: rotas } = useSuspenseQuery(rotasQuery);
-  const [demo, setDemo] = useState(true);
+  const demo = true;
   const [simulando, setSimulando] = useState(false);
   const [montado, setMontado] = useState(false);
   const { data: gps = [] } = useQuery({ ...gpsQuery, refetchInterval: 30_000 });
@@ -77,8 +76,6 @@ export function RastrearScreen() {
           Simular movimento
         </Button>}
       </div>
-      <AmbienteSelector demo={demo} onChange={setDemo} />
-      {demo && <DemoNotice />}
       {demo && <p className="mb-3 flex items-center gap-2 rounded-2xl bg-accent-soft px-3 py-2 text-sm text-primary-deep"><Satellite className="h-4 w-4 text-accent" aria-hidden="true" />GPS simulado: as posições são geradas automaticamente ao longo do trajeto entre os portos.</p>}
 
       <div className="relative z-0 h-[55vh] min-h-[320px] overflow-hidden rounded-3xl bg-secondary shadow-soft">
@@ -105,7 +102,6 @@ export function RastrearScreen() {
               </p>
               {b.pos && posicaoDesatualizada(b.pos.atualizado_em, agora) && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-warning"><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />Posição desatualizada · última às {formatarHora(b.pos.atualizado_em)} de {formatarData(b.pos.atualizado_em)}</p>}
               {b.gps && <p className="text-xs text-muted-foreground">GPS simulado</p>}
-              {b.pos?.is_demo && <DemoNotice compact />}
             </div>
           </li>
         ))}
